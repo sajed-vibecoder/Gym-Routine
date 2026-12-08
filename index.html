@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gym Split</title>
+<meta name="claude:search" content="A 5-day gym split viewer (push, pull, arms and legs) showing each exercise with its number of sets, a weekly muscle volume chart and body measurements. Works like a Notion-style routine app and can be added to the phone home screen.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym Split">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#eceae6;--card:#fff;--ink:#1a1714;--mute:#7a736b;--line:#d9d5cf;--acc:#d3281d;--accInk:#fff;--done:#1a1714;--doneInk:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14110f;--card:#201c19;--ink:#f3efe9;--mute:#9a9188;--line:#352f2a;--acc:#ff4a3d;--accInk:#14110f;--done:#f3efe9;--doneInk:#14110f}}
+:root[data-theme="dark"]{--bg:#14110f;--card:#201c19;--ink:#f3efe9;--mute:#9a9188;--line:#352f2a;--acc:#ff4a3d;--accInk:#14110f;--done:#f3efe9;--doneInk:#14110f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.35 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:520px;margin:0 auto;padding:14px 16px 96px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
+.week button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 0 7px;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.week b{font-size:15px}
+.week .t{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.week .w .t{background:var(--acc)}
+.week .sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.week .today b{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:3px}
+.head{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 14px}
+.head h2{font-size:22px;margin:0;font-weight:800}
+.head span{color:var(--mute);font-size:14px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.ex{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ex h3{margin:0;font-size:17px;font-weight:700}
+.sets{flex:none;min-width:52px;height:44px;border-radius:22px;padding:0 14px;display:flex;align-items:baseline;justify-content:center;gap:4px;background:var(--acc);color:var(--accInk);font-weight:800;font-size:20px;line-height:44px}
+.sets small{font-size:12px;font-weight:700}
+.rest{text-align:center;padding:48px 0;color:var(--mute)}
+.rest b{display:block;font-size:26px;color:var(--ink);margin-bottom:6px}
+.row{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.row .n{width:92px;font-weight:600}
+.row .b{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.row .b i{display:block;height:100%;background:var(--acc);border-radius:7px}
+.row .v{width:26px;text-align:right;font-weight:700}
+.low .n::after{content:" · low";color:var(--acc);font-weight:700;font-size:12px}
+.mm{display:grid;grid-template-columns:1fr auto auto;gap:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.mm div{font-weight:600}.mm .h{color:var(--mute);font-weight:500;font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{border:0;background:none;color:var(--mute);font:inherit;font-weight:700;font-size:14px;padding:12px 0;border-radius:10px}
+nav button.on{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav><button data-t="train">Train</button><button data-t="volume">Volume</button><button data-t="body">Body</button></nav>
+<script>
+(function(){
+var DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var PLAN=['push','pull','rest','al','rest','push','pull'];
+var W={
+push:{name:'Push',days:'Sunday and Friday',ex:[['Rope pushdown',3],['Overhead machine extension',3],['Incline chest fly',3],['Chest machine press',2],['Incline machine press',2],['Single-arm lateral raise',3]]},
+pull:{name:'Pull',days:'Monday and Saturday',ex:[['Machine preacher curl',3],['Reverse curl',3],['Seated wide-grip row',3],['Lat pulldown',2],['Close-grip row',2]]},
+al:{name:'Arms + legs',days:'Wednesday',ex:[['Rope pushdown',2],['Machine overhead extension',2],['Preacher curl',3],['Single-arm lateral raise',3],['Leg extension',3],['Lying hamstring curl',3]]}
+};
+var VOL=[['Chest',14],['Back',14],['Triceps',16],['Biceps',9],['Forearms',6],['Side delts',9],['Quads',3],['Hamstrings',3]];
+var BODY=[['Chest',36,''],['Arm',12,'12'],['Arm flexed',13.5,'14'],['Quad',20,'20']];
+var now=new Date(),td=now.getDay(),sel=td,tab='train';
+var app=document.getElementById('app');
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function train(){
+var p=PLAN[sel],h='<h1>Gym split</h1><p class="sub">5 days on, 2 rest</p><div class="week">';
+for(var i=0;i<7;i++)h+='<button data-d="'+i+'" class="'+(PLAN[i]!='rest'?'w ':'')+(i==sel?'sel ':'')+(i==td?'today':'')+'">'+DAY[i]+'<b>'+(PLAN[i]=='rest'?'–':W[PLAN[i]].name.charAt(0))+'</b><span class="t"></span></button>';
+h+='</div>';
+if(p=='rest')return h+'<div class="rest"><b>Rest day</b>Recover. Eat. Sleep.</div>';
+var w=W[p],tot=0;
+w.ex.forEach(function(e){tot+=e[1]});
+h+='<div class="head"><h2>'+w.name+'</h2><span>'+tot+' sets</span></div>';
+w.ex.forEach(function(e){h+='<div class="ex"><h3>'+esc(e[0])+'</h3><div class="sets">'+e[1]+'<small>sets</small></div></div>'});
+return h}
+function volume(){var h='<h1>Weekly volume</h1><p class="sub">Hard sets per muscle</p>';
+VOL.forEach(function(v){h+='<div class="row'+(v[1]<6?' low':'')+'"><div class="n">'+v[0]+'</div><div class="b"><i style="width:'+v[1]/16*100+'%"></i></div><div class="v">'+v[1]+'</div></div>'});return h}
+function body(){var h='<h1>Body</h1><p class="sub">8 December 2026 · inches</p><div class="mm"><div class="h">Site</div><div class="h">Right</div><div class="h">Left</div>';
+h+='<div>Chest</div><div>36</div><div></div><div>Arm</div><div>12</div><div>12</div><div>Arm flexed</div><div>13.5</div><div>14</div><div>Quad</div><div>20</div><div>20</div></div>';return h}
+function draw(){app.innerHTML=tab=='train'?train():tab=='volume'?volume():body();
+var b=document.querySelectorAll('nav button');for(var i=0;i<b.length;i++)b[i].className=b[i].dataset.t==tab?'on':''}
+document.addEventListener('click',function(e){
+var t=e.target.closest('button');if(!t)return;
+if(t.dataset.t){tab=t.dataset.t;draw();window.scrollTo(0,0);return}
+if(t.dataset.d!==undefined){sel=+t.dataset.d;draw();return}
+});
+draw();
+})();
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script>
+</body>
+</html>
